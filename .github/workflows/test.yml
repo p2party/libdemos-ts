@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "master"
+      - "release/*"
 
 jobs:
   test:
@@ -12,7 +13,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@master
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: 'true'
 
@@ -21,14 +22,20 @@ jobs:
           cd libdemos
           git submodule update --init --recursive
 
+      - name: Select the release build runtime
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26.13.1'
+          package-manager-cache: false
+
       - name: Setup
         run: npm ci
 
       - name: Setup emsdk
-        uses: mymindstorm/setup-emsdk@v14
+        uses: mymindstorm/setup-emsdk@4528d102f7230f0e7b276855c01ea1159be0e984 # v16
         with:
           # Make sure to set a version number!
-          version: 3.1.61
+          version: 7.0.1
           # This is the name of the cache folder.
           # The cache folder will be placed in the build directory,
           #  so make sure it doesn't conflict with anything!
@@ -44,10 +51,20 @@ jobs:
       - name: Verify published package entries
         run: |
           npm run build
-          npm pack --dry-run
+          git diff --exit-code -- wasm/
+          npm pack
+          sha256sum ondemos-core-*.tgz > SHA256SUMS
+      - name: Archive the tested package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ondemos-core-package
+          path: |
+            ondemos-core-*.tgz
+            SHA256SUMS
+          if-no-files-found: error
 
       - name: Codecov
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }} # not required for public repos
           # files: ./coverage1.xml,./coverage2.xml # optional

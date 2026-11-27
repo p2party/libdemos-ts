@@ -9,10 +9,13 @@ jobs:
   tagged-release:
     name: "Tagged Release"
     runs-on: "ubuntu-latest"
+    permissions:
+      contents: write
+      packages: write
 
     steps:
       - name: Checkout
-        uses: actions/checkout@master
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: 'true'
 
@@ -21,14 +24,20 @@ jobs:
           cd libdemos
           git submodule update --init --recursive
 
+      - name: Select the release build runtime
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26.13.1'
+          package-manager-cache: false
+
       - name: Setup
         run: npm ci
 
       - name: Setup emsdk
-        uses: mymindstorm/setup-emsdk@v14
+        uses: mymindstorm/setup-emsdk@4528d102f7230f0e7b276855c01ea1159be0e984 # v16
         with:
           # Make sure to set a version number!
-          version: 3.1.61
+          version: 7.0.1
           # This is the name of the cache folder.
           # The cache folder will be placed in the build directory,
           #  so make sure it doesn't conflict with anything!
@@ -39,7 +48,7 @@ jobs:
         run: npm test
 
       - name: Codecov
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }} # not required for public repos
           # files: ./coverage1.xml,./coverage2.xml # optional
@@ -49,24 +58,49 @@ jobs:
           fail_ci_if_error: true
           # verbose: true # optional (default = false)
 
+      - name: Build and verify the tagged archive
+        run: |
+          test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+          npm run build
+          git diff --exit-code -- wasm/
+          npm pack
+          sha256sum ondemos-core-*.tgz > SHA256SUMS
+
+      - name: Publish the verified GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release download "$GITHUB_REF_NAME" --dir "$RUNNER_TEMP/published" --pattern '*.tgz' --pattern SHA256SUMS
+            cmp SHA256SUMS "$RUNNER_TEMP/published/SHA256SUMS"
+            (cd "$RUNNER_TEMP/published" && sha256sum -c SHA256SUMS)
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes ondemos-core-*.tgz SHA256SUMS
+          fi
+
       # Setup .npmrc file to publish to npm
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '20.x'
+          node-version: '26.13.1'
+          package-manager-cache: false
           registry-url: 'https://registry.npmjs.org'
 
-      - run: npm publish --access public
+      - if: vars.P2PARTY_AUTO_PUBLISH_NPM == 'true'
+        run: npm publish ./ondemos-core-*.tgz --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_AUTOMATION_TOKEN }}
       
       # Setup .npmrc file to publish to GitHub Packages
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '20.x'
+          node-version: '26.13.1'
+          package-manager-cache: false
           registry-url: 'https://npm.pkg.github.com'
           scope: '@ondemos'
 
       - name: Publish on github
-        run: npm publish
+        if: vars.P2PARTY_AUTO_PUBLISH_GITHUB_PACKAGES == 'true'
+        run: npm publish ./ondemos-core-*.tgz
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
