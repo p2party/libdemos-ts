@@ -1,7 +1,7 @@
 # @ondemos/core
 
 [![codecov][codecov-image]][codecov-url]
-[![Known Vulnerabilities](https://snyk.io/test/github/ondemos/core/badge.svg?targetFile=package.json)](https://snyk.io/test/github/ondemos/core?targetFile=package.json)
+[![Known Vulnerabilities](https://snyk.io/test/github/p2party/libdemos-ts/badge.svg?targetFile=package.json)](https://snyk.io/test/github/p2party/libdemos-ts?targetFile=package.json)
 <br>
 ![NPM Version](https://img.shields.io/npm/v/@ondemos/core)
 ![NPM License](https://img.shields.io/npm/l/@ondemos/core)
@@ -10,8 +10,8 @@
 ![NPM Downloads](https://img.shields.io/npm/dw/@ondemos/core)
 [![](https://data.jsdelivr.com/v1/package/npm/@ondemos/core/badge)](https://www.jsdelivr.com/package/npm/@ondemos/core)
 
-[codecov-image]: https://codecov.io/gh/ondemos/core/branch/master/graph/badge.svg
-[codecov-url]: https://codecov.io/gh/ondemos/core
+[codecov-image]: https://codecov.io/gh/p2party/libdemos-ts/branch/master/graph/badge.svg
+[codecov-url]: https://codecov.io/gh/p2party/libdemos-ts
 [code-style-prettier-image]: https://img.shields.io/badge/code_style-prettier-ff69b4.svg?style=flat-square
 [code-style-prettier-url]: https://github.com/prettier/prettier
 
@@ -23,7 +23,7 @@ The API is not completely stable and the code has not undergone external securit
 
 ## Introduction
 
-This library uses the WASM output from the [core C library](https://github.com/ondemos/libdemos) and wraps it in Typescript.
+This library uses the WASM output from the [core C library](https://github.com/p2party/libdemos) and wraps it in Typescript.
 
 ## Files
 
@@ -205,31 +205,18 @@ We have the `-s SINGLE_FILE=1` option for the `emcc` compiler, which converts th
 that will be compiled by the glue js code into a WebAssembly module. This was done for the purpose of interoperability
 and modularity.
 
-Once you have all the dependencies installed, you can clone the core library, compile it, copy the wasm output and build:
+Clone the TypeScript bindings with their pinned native library and libsodium submodules. With Emscripten 3.1.61 active, the build compiles its own Wasm and bundles the JavaScript entries.
 
-```
-git clone https://github.com/ondemos/core
-cd core
-git submodule update --init --recursive
-git clone https://github.com/emscripten-core/emsdk
-cd emsdk
-./emsdk install latest
-./emsdk activate latest
-cd ..
-source ./build.sh
-cd ..
-git clone https://github.com/ondemos/core
-cd core
-npm i 
-npm run copy:wasm
+```sh
+git clone --recurse-submodules https://github.com/p2party/libdemos-ts.git
+cd libdemos-ts
+npm ci --legacy-peer-deps
 npm run build
 ```
 
-and [Rollup](https://github.com/rollup/rollup) will generate the UMD, ESM and CJS bundles.
-
 ## Releases
 
-Releases are available on [Github](https://github.com/ondemos/core/releases)
+Releases are available on [Github](https://github.com/p2party/libdemos-ts/releases)
 and [npmjs.com](https://www.npmjs.com/package/@ondemos/core)
 
 ## License

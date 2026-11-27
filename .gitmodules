@@ -1,3 +1,3 @@
 [submodule "libdemos"]
 	path = libdemos
-	url = https://github.com/ondemos/libdemos
+	url = https://github.com/p2party/libdemos.git

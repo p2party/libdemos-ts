@@ -1,4 +1,4 @@
-# Welcome to @ondemos/core-js contributing guide <!-- omit in toc -->
+# Welcome to p2party/libdemos-ts contributing guide <!-- omit in toc -->
 
 Thank you for investing your time in contributing to our project! Any contribution you make will be reflected on the project's GitHub homepage :sparkles:.
 
@@ -21,24 +21,22 @@ To get started you need to have [nodejs](https://github.com/nodejs/node) install
 You also need to clone this repository and its submodule in order to be able to compile the library
 
 ```
-git clone git@github.com:ondemos/core-js.git ondemos-js 
-cd ondemos-js
-npm i
-git submodule update --init --recursive
+git clone --recurse-submodules https://github.com/p2party/libdemos-ts.git
+cd libdemos-ts
+npm ci --legacy-peer-deps
 ```
 
 To check that everything works as expected you can run
 
 ```
-npm run valgrind
-npm test
+npm test -- --runInBand
 ```
 
 ### Issues
 
 #### Create a new issue
 
-If you spot a problem with the code, [search if an issue already exists](https://github.com/ondemos/core-js/issues). If a related issue doesn't exist,
+If you spot a problem with the code, [search if an issue already exists](https://github.com/p2party/libdemos-ts/issues). If a related issue doesn't exist,
 you can open a new issue by pasting the relevant output of your terminal.
 
 #### Solve an issue
