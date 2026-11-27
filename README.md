@@ -205,7 +205,7 @@ We have the `-s SINGLE_FILE=1` option for the `emcc` compiler, which converts th
 that will be compiled by the glue js code into a WebAssembly module. This was done for the purpose of interoperability
 and modularity.
 
-The packaged library supports Node 20 and later and has no npm runtime dependencies. To build from source, use Node 20.19 or later on the 20.x line, Node 22.13 or later on the 22.x line, or Node 24 and later. Clone the TypeScript bindings with their pinned native library and libsodium submodules. With Emscripten 3.1.61 active, the build compiles its own Wasm and bundles the JavaScript entries.
+The packaged library supports Node 20 and later and has no npm runtime dependencies. To build from source, use Node 20.19 or later on the 20.x line, Node 22.13 or later on the 22.x line, or Node 24 and later. Clone the TypeScript bindings with their pinned native library and libsodium submodules. With Emscripten 7.0.1 active, the build compiles its own Wasm and bundles the JavaScript entries.
 
 ```sh
 git clone --recurse-submodules https://github.com/p2party/libdemos-ts.git
@@ -240,3 +240,10 @@ Node ES modules can generate keys and sign through WebCrypto. Applications using
 The development toolchain uses Jest 30, ESLint 10 and the TypeScript 6 compiler API supported by Rollup, TypeDoc and the test transformer. The lockfile constrains filesystem pattern matching in the development tools to versions outside the published advisory ranges. TypeDoc uses the 6.x matcher API for its documentation scan. To verify the local installation, run `npm run lint`, `npx tsc --noEmit` and `npm audit`.
 
 The package check signs and verifies using both Node module formats and type-checks both published declaration entries from an isolated consumer directory.
+
+
+### Version 0.2.11
+
+The native commitment and signing functions use libsodium 1.0.22, compiled with Emscripten 7.0.1. The JavaScript package embeds the Wasm as base64 so the package check can still decode every copy and inspect its contents. The packaged API supports Node 20 and browser WebCrypto.
+
+The GitHub release provides the tested Linux-built npm tarball and its SHA-256 checksum. npm publication is a separate maintainer action.

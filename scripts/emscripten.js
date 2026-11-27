@@ -119,11 +119,10 @@ emcc ${prefixes} \
 -fvectorize \
 -s STRICT \
 -s SINGLE_FILE=1 \
+-s SINGLE_FILE_BINARY_ENCODE=0 \
 -s ENVIRONMENT=web \
 ${memory} \
 ${withJS} \
--s NODEJS_CATCH_EXIT=0 \
--s NODEJS_CATCH_REJECTION=0 \
 `;
 
 const testing =

@@ -1,7 +1,7 @@
 {
   "name": "@ondemos/core",
   "description": "A cryptographic commitment scheme with implied order of ownership wasm module for nodejs and the browser.",
-  "version": "0.2.10",
+  "version": "0.2.11",
   "repository": {
     "type": "git",
     "url": "https://github.com/p2party/libdemos-ts.git"
