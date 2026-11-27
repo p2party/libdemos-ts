@@ -205,12 +205,12 @@ We have the `-s SINGLE_FILE=1` option for the `emcc` compiler, which converts th
 that will be compiled by the glue js code into a WebAssembly module. This was done for the purpose of interoperability
 and modularity.
 
-Clone the TypeScript bindings with their pinned native library and libsodium submodules. With Emscripten 3.1.61 active, the build compiles its own Wasm and bundles the JavaScript entries.
+The packaged library supports Node 20 and later and has no npm runtime dependencies. To build from source, use Node 20.19 or later on the 20.x line, Node 22.13 or later on the 22.x line, or Node 24 and later. Clone the TypeScript bindings with their pinned native library and libsodium submodules. With Emscripten 3.1.61 active, the build compiles its own Wasm and bundles the JavaScript entries.
 
 ```sh
 git clone --recurse-submodules https://github.com/p2party/libdemos-ts.git
 cd libdemos-ts
-npm ci --legacy-peer-deps
+npm ci
 npm run build
 ```
 
@@ -231,4 +231,12 @@ Copyright (C) 2024 Deliberative Technologies P.C.
 
 Version 0.2.9 builds the commitment bindings against the reviewed native verifier fixes. Its Wasm uses project-relative source paths. The package check decodes each bundled Wasm, including copies embedded in source maps, and rejects developer home or temporary directory paths. Git tags and downloaded files from earlier releases can still contain old build metadata.
 
-With the native submodules initialized and Emscripten 3.1.61 active, run `npm ci --legacy-peer-deps`, `npm test -- --runInBand`, `npm run build` and `npm pack`. The package keeps its existing Node, browser and TypeScript entries. The registry owner can inspect and publish the verified archive.
+With the native submodules initialized and Emscripten 3.1.61 active, run `npm ci`, `npm test -- --runInBand`, `npm run build` and `npm pack`. The package keeps its existing Node, browser and TypeScript entries. The registry owner can inspect and publish the verified archive.
+
+### Version 0.2.10
+
+Node ES modules can generate keys and sign through WebCrypto. Applications using CommonJS and ES modules receive matching declarations, including the Emscripten types needed to use the Wasm interface.
+
+The development toolchain uses Jest 30, ESLint 10 and the TypeScript 6 compiler API supported by Rollup, TypeDoc and the test transformer. The lockfile constrains filesystem pattern matching in the development tools to versions outside the published advisory ranges. TypeDoc uses the 6.x matcher API for its documentation scan. To verify the local installation, run `npm run lint`, `npx tsc --noEmit` and `npm audit`.
+
+The package check signs and verifies using both Node module formats and type-checks both published declaration entries from an isolated consumer directory.

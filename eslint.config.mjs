@@ -27,7 +27,6 @@ export default [
       },
     },
   },
-  // eslintPluginPrettierRecommended,
   {
     files: ["**/*.js"],
     ...tseslint.configs.disableTypeChecked,

@@ -10,7 +10,7 @@
     "allowSyntheticDefaultImports": true,
     "strict": true,
     "alwaysStrict": true,
-    "downlevelIteration": false,
+    "types": ["jest", "node", "emscripten"],
     "noImplicitThis": true,
     "noImplicitAny": true,
     "resolveJsonModule": true,

@@ -71,6 +71,7 @@ const plugins = () => [
     paths: {
       "@libdemos": [path.join(process.cwd(), "wasm", "libdemos")],
     },
+    rootDir: "src",
     outDir: `${dir}`,
   }),
 
@@ -113,6 +114,9 @@ export default [
     external: ["module"],
     output: [
       {
+        // The native random source uses the Web Worker global in ES modules.
+        // Node exposes the same secure WebCrypto API through globalThis.
+        intro: "const self = globalThis;",
         file: `lib${path.sep}index.mjs`,
         format: "es",
         esModule: true,
