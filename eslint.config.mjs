@@ -12,7 +12,7 @@ export default [
       "scripts/*",
       "coverage/*",
       "eslint.config.mjs",
-      "rollup.config.ts",
+      "rollup.config.mjs",
       "emsdk",
     ],
   },

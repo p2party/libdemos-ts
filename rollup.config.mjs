@@ -4,6 +4,7 @@ import json from "@rollup/plugin-json";
 import resolve from "@rollup/plugin-node-resolve";
 import replace from "@rollup/plugin-replace";
 import typescript from "@rollup/plugin-typescript";
+import compiler from "typescript";
 import url from "@rollup/plugin-url";
 // import { terser } from "rollup-plugin-terser";
 import analyzer from "rollup-plugin-analyzer";
@@ -14,7 +15,14 @@ const production = process.env.NODE_ENV === "production";
 const dir = "lib";
 const input = "src/index.ts";
 
-const plugins = [
+// The TypeScript plugin uses a watch compiler even for one-shot bundles.
+// Its persistent file watchers can retain the release process after emission.
+const noWatch = () => ({ close() {} });
+const bundleCompiler = process.env.ROLLUP_WATCH === "true" ? compiler : {
+  ...compiler,
+  sys: { ...compiler.sys, watchFile: noWatch, watchDirectory: noWatch },
+};
+const plugins = () => [
   alias({
     entries: [
       {
@@ -47,6 +55,7 @@ const plugins = [
   }),
 
   typescript({
+    typescript: bundleCompiler,
     sourceMap: true,
     inlineSources: !production,
     declaration: true,
@@ -82,7 +91,7 @@ export default [
   // UMD
   {
     input,
-    plugins,
+    plugins: plugins(),
     output: {
       name: "ondemos",
       file: `lib${path.sep}index.min.js`,
@@ -100,7 +109,7 @@ export default [
   // ESM and CJS
   {
     input,
-    plugins,
+    plugins: plugins(),
     external: ["module"],
     output: [
       {

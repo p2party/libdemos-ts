@@ -1,9 +1,9 @@
 const path = require("path");
 
-const srcPath = path.join(process.cwd(), "libdemos", "src");
+const srcPath = path.join("libdemos", "src");
 const methodsPath = path.join(srcPath, "demos.c");
 
-const libsodiumPath = path.join(process.cwd(), "libdemos", "libsodium", "src", "libsodium");
+const libsodiumPath = path.join("libdemos", "libsodium", "src", "libsodium");
 const libsodiumIncludePath = path.join(
   libsodiumPath,
   "include",

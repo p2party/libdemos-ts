@@ -239,3 +239,9 @@ The source code is licensed under the terms of the Affero General Public License
 ## Copyright
 
 Copyright (C) 2024 Deliberative Technologies P.C.
+
+### Building the path-clean successor
+
+Version 0.2.9 builds the commitment bindings against the reviewed native verifier fixes. Its Wasm uses project-relative source paths. The package check decodes each bundled Wasm, including copies embedded in source maps, and rejects developer home or temporary directory paths. Git tags and downloaded files from earlier releases can still contain old build metadata.
+
+With the native submodules initialized and Emscripten 3.1.61 active, run `npm ci --legacy-peer-deps`, `npm test -- --runInBand`, `npm run build` and `npm pack`. The package keeps its existing Node, browser and TypeScript entries. The registry owner can inspect and publish the verified archive.

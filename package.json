@@ -1,7 +1,7 @@
 {
   "name": "@ondemos/core",
   "description": "A cryptographic commitment scheme with implied order of ownership wasm module for nodejs and the browser.",
-  "version": "0.2.7",
+  "version": "0.2.9",
   "repository": {
     "type": "git",
     "url": "https://github.com/ondemos/core.git"
@@ -53,14 +53,15 @@
   "scripts": {
     "wasm": "cross-env NODE_ENV=production node scripts/emscripten.js",
     "wasm:debug": "cross-env NODE_ENV=development node scripts/emscripten.js",
-    "build:debug": "cross-env NODE_ENV=development rollup --config rollup.config.ts --configPlugin typescript",
+    "build:debug": "cross-env NODE_ENV=development rollup --config rollup.config.mjs",
     "prebuild": "npm run wasm",
-    "build": "cross-env NODE_ENV=production rollup --config rollup.config.ts --configPlugin typescript",
+    "build": "cross-env NODE_ENV=production rollup --config rollup.config.mjs",
     "postbuild": "node scripts/postBuild.cjs",
     "pretest": "npm run wasm",
     "test": "jest --config jest.config.json",
     "format": "prettier --write src __tests__ *.ts eslint.config.mjs",
     "lint": "npx eslint .",
+    "prepack": "node scripts/verifyArtifactPaths.cjs",
     "prepublishOnly": "npm-run-all -s lint test build",
     "preversion": "npm-run-all -s lint format",
     "docs": "typedoc --out docs --excludeInternal src/index.ts"

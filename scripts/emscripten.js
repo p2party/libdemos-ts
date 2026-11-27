@@ -48,7 +48,7 @@ const buildPath = path.join(
 if (fs.existsSync(buildPath))
   fs.rmSync(buildPath, { recursive: true, force: true });
 fs.mkdirSync(buildPath, { recursive: true, force: true });
-const wasmPath = path.join(buildPath, "libdemos.js");
+const wasmPath = path.join("wasm", "libdemos.js");
 const typesPath = path.join(
   process.cwd(),
   "scripts",
@@ -95,8 +95,15 @@ const memory = `\
 -s GLOBAL_BASE=4096 \
 `;
 
+// Clang may expand a relative input to its physical path for __FILE__ or debug records.
+// Keep compiler-provided paths independent of the source and toolchain checkout locations.
+const shellQuote = (value) => "'" + value.replaceAll("'", "'\\''") + "'";
+const prefixes = [[process.cwd(), "."], [process.env.EMSDK, "emsdk"], [process.env.EM_CACHE, "emcache"]]
+  .filter(([source]) => source)
+  .map(([source, replacement]) => shellQuote(`-ffile-prefix-map=${source}=${replacement}`))
+  .join(" ");
 const emcc = `\
-emcc \
+emcc ${prefixes} \
 --no-entry \
 -fno-exceptions \
 -fno-PIC \
