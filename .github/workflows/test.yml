@@ -22,7 +22,7 @@ jobs:
           git submodule update --init --recursive
 
       - name: Setup
-        run: npm install --force
+        run: npm ci
 
       - name: Setup emsdk
         uses: mymindstorm/setup-emsdk@v14
@@ -40,6 +40,11 @@ jobs:
 
       - name: Jest
         run: npm test
+
+      - name: Verify published package entries
+        run: |
+          npm run build
+          npm pack --dry-run
 
       - name: Codecov
         uses: codecov/codecov-action@v4

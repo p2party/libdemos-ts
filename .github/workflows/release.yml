@@ -22,7 +22,7 @@ jobs:
           git submodule update --init --recursive
 
       - name: Setup
-        run: npm i --force
+        run: npm ci
 
       - name: Setup emsdk
         uses: mymindstorm/setup-emsdk@v14
